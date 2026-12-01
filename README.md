@@ -46,7 +46,10 @@ uv tool install git+https://github.com/groda/faq
 
 ## Upgrade
 
-Upgrade with `uv tool upgrade faq`. A page you put in `~/.local/share/faq/` overrides the one that shipped.
+Installing again does nothing if `faq` is already installed. Reinstall to fetch the latest commit:
+
+```sh
+uv tool install --reinstall "git+https://github.com/groda/faq"
 
 
 ## Shell completion (optional)
