@@ -70,17 +70,47 @@ crontab -u user -l
 
 People put a username in their own table, copying `/etc/crontab`. In a user table the sixth field is the command. The username is read as part of the command and the job fails. The user field exists in `/etc/crontab` and in `/etc/cron.d/`, not in a table `crontab -e` edits. `-u` is how you pick whose table. A misspelled user is a non-zero status and no edit.
 
-## Write a schedule
+## Common crontab lines
 
-Also asked as: cron time fields; five fields; minute hour day; cron expression; what the asterisk means; crontab syntax; * * * * *; schedule format; cron examples
+Also asked as: crontab examples; cron line examples; sample crontab; every minute; every hour; weekday cron; what a cron line looks like
 
-A job line is minute, hour, day of month, month, day of week, then the command. Minute is 0-59, hour is 0-23, day of month is 1-31, month is 1-12, day of week is 0-7 (both 0 and 7 are Sunday). Ranges are inclusive. `*` is every value. `*/15` is every 15. `1-5` is a range. `1,15` is a list. A line that is due runs once that minute. It does not run again until the next minute that matches. Names like `Mon` or `Jan` work on Vixie cron.
+A user crontab has five time fields, then the command. The fields are minute, hour, day of month, month, day of week. A star is every value. These are lines you would add inside `crontab -e`.
 
 ```sh
-crontab -e
+* * * * * /usr/bin/date >> /tmp/every-minute.log
 ```
 
-Common lines you would add inside the editor: `* * * * * /usr/bin/date >> /tmp/every-minute.log` runs every minute. `0 * * * * /usr/bin/date >> /tmp/hourly.log` runs at the top of every hour. `30 2 * * * /usr/local/bin/backup` runs at 2:30 every night. `0 9 * * 1-5 /usr/bin/echo weekday` runs at 9:00 Monday through Friday. `*/5 * * * * /usr/bin/logger test` runs every five minutes. `0 0 1 * * /usr/bin/echo first` runs at midnight on the first of every month. `0 0 * * 0 /usr/bin/echo sunday` runs at midnight every Sunday. `15 14 1 * * /path/monthly` runs at 14:15 on the first. People write six time fields, or they put the command where the hour belongs. The command is field six in a user table. People also expect `0 2 * * 1` to mean Monday and also the 1st. If both day of month and day of week are restricted, Vixie cron runs the job when either matches. That is the classic surprise. Use `*` for the one you do not mean to constrain. Test a line against a cron explainer before you depend on it.
+```sh
+0 * * * * /usr/bin/date >> /tmp/hourly.log
+```
+
+```sh
+30 2 * * * /usr/local/bin/backup
+```
+
+```sh
+0 9 * * 1-5 /usr/bin/echo weekday
+```
+
+```sh
+*/5 * * * * /usr/bin/logger test
+```
+
+```sh
+0 0 1 * * /usr/bin/echo first
+```
+
+```sh
+0 0 * * 0 /usr/bin/echo sunday
+```
+
+```sh
+15 14 1 * * /path/monthly
+```
+
+The first runs every minute. The second runs at the top of every hour. The third runs at 2:30 every night. The fourth runs at 9:00 Monday through Friday. The fifth runs every five minutes. The sixth runs at midnight on the first of every month. The seventh runs at midnight every Sunday. The eighth runs at 14:15 on the first.
+
+People write six time fields, or they put the command where the hour belongs. The command is field six in a user table. People also expect `0 2 * * 1` to mean Monday and also the 1st. If both day of month and day of week are restricted, Vixie cron runs the job when either matches. That is the classic surprise. Use `*` for the one you do not mean to constrain. Test a line against a cron explainer before you depend on it.
 
 ## Run something every day, or at reboot
 
