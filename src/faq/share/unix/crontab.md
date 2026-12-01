@@ -71,10 +71,9 @@ crontab -u user -l
 People put a username in their own table, copying `/etc/crontab`. In a user table the sixth field is the command. The username is read as part of the command and the job fails. The user field exists in `/etc/crontab` and in `/etc/cron.d/`, not in a table `crontab -e` edits. `-u` is how you pick whose table. A misspelled user is a non-zero status and no edit.
 
 ## Common crontab lines
+Also asked as: crontab examples; cron line examples; sample crontab; every minute; every hour; weekday cron; what a cron line looks like; ranges and lists
 
-Also asked as: crontab examples; cron line examples; sample crontab; every minute; every hour; weekday cron; what a cron line looks like
-
-A user crontab has five time fields, then the command. The fields are minute, hour, day of month, month, day of week. A star is every value. These are lines you would add inside `crontab -e`.
+A user crontab has five time fields, then the command. The fields are minute, hour, day of month, month, day of week. A star is every value. A list is commas. A range is a hyphen. These are lines you would add inside `crontab -e`.
 
 ```sh
 * * * * * /usr/bin/date >> /tmp/every-minute.log
@@ -82,6 +81,18 @@ A user crontab has five time fields, then the command. The fields are minute, ho
 
 ```sh
 0 * * * * /usr/bin/date >> /tmp/hourly.log
+```
+
+```sh
+0 0,12 * * * /usr/bin/echo midnight-and-noon
+```
+
+```sh
+0 1-11,13-23 * * * /usr/bin/echo every-hour-except-noon
+```
+
+```sh
+15,30,45 * * * * /usr/bin/echo quarter-hours
 ```
 
 ```sh
@@ -104,13 +115,9 @@ A user crontab has five time fields, then the command. The fields are minute, ho
 0 0 * * 0 /usr/bin/echo sunday
 ```
 
-```sh
-15 14 1 * * /path/monthly
-```
+The first runs every minute. The second runs at the top of every hour. The third runs at midnight and at noon. The fourth runs at the top of every hour except noon (hour 12 is skipped). The fifth runs at 15, 30, and 45 minutes past every hour. The sixth runs at 2:30 every night. The seventh runs at 9:00 Monday through Friday. The eighth runs every five minutes. The ninth runs at midnight on the first of every month. The tenth runs at midnight every Sunday.
 
-The first runs every minute. The second runs at the top of every hour. The third runs at 2:30 every night. The fourth runs at 9:00 Monday through Friday. The fifth runs every five minutes. The sixth runs at midnight on the first of every month. The seventh runs at midnight every Sunday. The eighth runs at 14:15 on the first.
-
-People write six time fields, or they put the command where the hour belongs. The command is field six in a user table. People also expect `0 2 * * 1` to mean Monday and also the 1st. If both day of month and day of week are restricted, Vixie cron runs the job when either matches. That is the classic surprise. Use `*` for the one you do not mean to constrain. Test a line against a cron explainer before you depend on it.
+People write six time fields, or they put the command where the hour belongs. The command is field six in a user table. People also expect `0 2 * * 1` to mean Monday and also the 1st. If both day of month and day of week are restricted, Vixie cron runs the job when either matches. That is the classic surprise. Use `*` for the one you do not mean to constrain. A range and a list can be mixed in one field. Test a line against a cron explainer before you depend on it.
 
 ## Run something every day, or at reboot
 
