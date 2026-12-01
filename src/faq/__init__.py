@@ -269,22 +269,27 @@ def write_recipe(recipe: Recipe) -> None:
     sys.stdout.write(plain_text(text))
 
 
+def pages(command: str, intro: str, recipes: list[Recipe]) -> list[Recipe]:
+    """The introduction is the first page. Its prose is not searchable."""
+    if not intro.strip():
+        return recipes
+    return [Recipe(command, "", intro)] + recipes
+
+
 def show_article(command: str, index_text: str) -> None:
     try:
         index = int(index_text)
     except ValueError:
         die(f"bad index {index_text!r}")
-    _path, _intro, recipes = load(command)
-    if not 1 <= index <= len(recipes):
+    _path, intro, recipes = load(command)
+    shown = pages(command, intro, recipes)
+    if not 1 <= index <= len(shown):
         die(f"index {index} out of range")
-    sys.stdout.write(render_markdown(article_markdown(recipes[index - 1]), preview_width()))
+    sys.stdout.write(render_markdown(article_markdown(shown[index - 1]), preview_width()))
 
 
-def header_text(intro: str) -> str:
-    basic = next((ln.strip() for ln in intro.splitlines() if ln.startswith("Basic form:")), "")
-    lines = [basic] if basic else []
-    lines.append("Type to narrow the list. Up and down move. Esc closes.")
-    return "\n".join(lines)
+def header_text() -> str:
+    return "Type to narrow the list. Up and down move. Esc closes."
 
 
 def load(command: str) -> tuple[Path, str, list[Recipe]]:
@@ -408,14 +413,15 @@ def search(command: str, query: str) -> None:
         die("fzf is not installed")
     choose_style()
     _path, intro, recipes = load(command)
-    rows = article_rows(recipes)
+    shown = pages(command, intro, recipes)
+    rows = article_rows(shown)
     if not sys.stdin.isatty():
         if not query:
             die("type a question")
         index = best_index(fzf, rows, query)
         if index is None:
             die("nothing matched")
-        write_recipe(recipes[index - 1])
+        write_recipe(shown[index - 1])
         return
     script = str(Path(__file__).resolve())
     preview = (
@@ -436,7 +442,7 @@ def search(command: str, query: str) -> None:
             f"--preview={preview}",
             "--bind=enter:ignore",
             "--bind=double-click:ignore",
-            f"--header={header_text(intro)}",
+            f"--header={header_text()}",
             *(["--query=" + query] if query else []),
         ],
         input=rows,
